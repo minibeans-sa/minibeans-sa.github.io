@@ -1,8 +1,8 @@
 // MiniBeans service worker.
 // Pages and app files: network first (always the latest deploy), cache only as an offline fallback.
 // Firebase, Google fonts and every other outside request are never touched.
-const CACHE = 'mb-shell-v5';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/img/bean-man.webp', '/img/bean-woman.webp'];
+const CACHE = 'mb-shell-v6';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/img/bean-man.webp'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
