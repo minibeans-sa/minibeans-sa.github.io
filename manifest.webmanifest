@@ -1,7 +1,7 @@
 {
-  "name": "ميني بينز - Mini Beans",
-  "short_name": "ميني بينز",
-  "description": "برنامج إدارة ميني بينز",
+  "name": "Mini Beans - ميني بينز",
+  "short_name": "Mini Beans",
+  "description": "برنامج إدارة ميني بينز · Mini Beans management system",
   "lang": "ar",
   "dir": "rtl",
   "id": "/",
@@ -12,8 +12,23 @@
   "background_color": "#053932",
   "theme_color": "#053932",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
