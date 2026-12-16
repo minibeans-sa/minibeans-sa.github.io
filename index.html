@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mini Beans - ميني بينز</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#053932">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ميني بينز">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <meta name="robots" content="noindex,nofollow"><meta name="x-search" content="Arabic inventory and costing app for a coffee roasting brand. Record green coffee sacks, roast loss and fees, packing and sales, and see cost and price per product.">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}
@@ -764,6 +772,19 @@ function dataToUrl(d){try{const i=d.indexOf(','),mime=d.slice(5,i).split(';')[0]
   try{setupDone=(await F.getDoc(F.doc(fs,'setup/lock'))).exists()}catch(_){setupDone=true}
   A.onAuthStateChanged(auth,u=>{if(booting)return;startData(u)});
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  let reloaded=false;const had=!!navigator.serviceWorker.controller;
+  const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+  const go=()=>{if(!reloaded){reloaded=true;location.reload()}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(!busy())go();else document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')go()})});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{
+    const chk=()=>r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+    setInterval(chk,30*60*1000);
+  }).catch(()=>{})});
+}
 </script>
 </body>
 </html>
