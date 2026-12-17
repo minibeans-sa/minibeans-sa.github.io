@@ -757,10 +757,11 @@ const dform=(t,it,cls,extra='')=>`<form class="${cls}" data-t="${t}" ${extra}><d
   <div class="g"><label>ذكّرني قبل الموعد بـ<input name="lead" type="number" min="0" step="1" value="${esc(it.lead??1)}"></label><label>الوحدة<select name="unit">${UNITS.map(([a,b])=>opt(a,b,it.unit||'w')).join('')}</select></label></div>`;
 /* Event requirements checklist (per event) */
 let reqOpen=new Set();
+const rqat=x=>{try{return new Date(x).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}catch(_){return x}};
 function dreqs(t,it,i){if(t!=13)return '';const R=it.reqs||[],ok=R.filter(r=>r.ok).length,k=it.id||i;
   return `<details class="dreq" data-rk="${esc(k)}" ${reqOpen.has(String(k))?'open':''}><summary>طلبات المناسبة <b style="color:${R.length&&ok==R.length?'#2f8f7a':'#b5654a'}">${ok}/${R.length}</b>${R.length&&ok<R.length?` <small>(ناقص ${R.length-ok})</small>`:R.length?' <small>✓ جاهز للانطلاق</small>':''}</summary>
-  ${R.map((r,j)=>`<div class="rq"><label><input type="checkbox" data-rq="${t}:${i}:${j}" ${r.ok?'checked':''}> <span style="${r.ok?'text-decoration:line-through;opacity:.6':''}">${esc(r.t)}</span></label><button type="button" data-rqdel="${t}:${i}:${j}" aria-label="حذف">✕</button></div>`).join('')}
-  ${R.length?'<small>الموظف المسؤول يؤشر على كل بند بعد ما يتأكد إنه معه.</small>':'<small>لا توجد طلبات بعد. اكتبها تحت بنداً بنداً.</small>'}
+  ${R.map((r,j)=>`<div class="rq"><label><input type="checkbox" data-rq="${t}:${i}:${j}" ${r.ok?'checked':''}> <span><span style="${r.ok?'text-decoration:line-through;opacity:.6':''}">${esc(r.t)}</span>${r.ok&&r.by?`<br><small style="color:#2f8f7a">✓ ${esc(r.by)}${r.at?' · '+esc(rqat(r.at)):''}</small>`:''}</span></label>${me?.admin?`<button type="button" data-rqdel="${t}:${i}:${j}" aria-label="حذف">✕</button>`:''}</div>`).join('')}
+  ${R.length?'<small>الموظف المسؤول يؤشر على كل طلب بعد ما يتأكد إنه معه، ويُسجَّل اسمه ووقت التأشير.</small>':'<small>لا توجد طلبات بعد. اكتبها تحت بنداً بنداً.</small>'}
   <form class="rqadd" data-t="${t}" data-i="${i}"><input name="rq" placeholder="أضف طلباً، مثال: بار قهوة"><button>إضافة</button></form></details>`}
 function drow(t,it,i){
   const x=dinfo(it,DK[t].key),D=DK[t],c=D.cats?D.cats[it.cat]||'#6c8b87':'#053932';
@@ -800,7 +801,8 @@ document.addEventListener('submit',async e=>{const F=e.target;if(!F.classList.co
   await dsave(t,L)});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList?.contains('dreq'))return;d.open?reqOpen.add(d.dataset.rk):reqOpen.delete(d.dataset.rk)},true);
 async function rqset(t,i,fn){const L=[...dlist(t)];const it={...L[i],reqs:[...(L[i].reqs||[]).map(r=>({...r}))]};fn(it.reqs);L[i]=it;reqOpen.add(String(it.id||i));await dsave(t,L)}
-document.addEventListener('change',async e=>{const v=e.target.dataset?.rq;if(!v)return;const [t,i,j]=v.split(':').map(Number);await rqset(t,i,R=>{R[j].ok=e.target.checked;R[j].by=e.target.checked?(me?.name||''):''})});
+document.addEventListener('change',async e=>{const v=e.target.dataset?.rq;if(!v)return;const [t,i,j]=v.split(':').map(Number);const r=(dlist(t)[i]?.reqs||[])[j];if(!r)return;if(!e.target.checked&&r.by&&r.by!=me?.name&&!me?.admin){e.target.checked=true;$('#msg').textContent='فقط المدير أو '+r.by+' يقدر يلغي هذا التأشير.';return}
+  await rqset(t,i,R=>{R[j].ok=e.target.checked;R[j].by=e.target.checked?(me?.name||''):'';R[j].at=e.target.checked?new Date().toISOString():''})});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rqdel]');if(!b)return;const [t,i,j]=b.dataset.rqdel.split(':').map(Number);await rqset(t,i,R=>R.splice(j,1))});
 document.addEventListener('submit',async e=>{const F=e.target;if(!F.classList.contains('rqadd'))return;e.preventDefault();const x=F.rq.value.trim();if(!x)return;await rqset(+F.dataset.t,+F.dataset.i,R=>R.push({t:x,ok:false}))});
 document.addEventListener('change',e=>{if(!e.target.matches?.('select[data-city]'))return;const o=e.target.form?.city_o;if(!o)return;const on=e.target.value=='__o';o.style.display=on?'':'none';if(on)o.focus();else o.value=''});
