@@ -82,7 +82,9 @@ const MB={
   name:'ميني بينز Mini Beans',
   whatsapp:'',   // رقم الواتساب بالصيغة الدولية بدون + ، مثال 9665XXXXXXXX
   phone:'',      // رقم الاتصال، مثال +9665XXXXXXXX
-  store:'',      // رابط المتجر (سلة / زد)
+  store:'',      // رابط متجر آخر
+  salla:'',      // رابط المتجر في سلة
+  zid:'',        // رابط المتجر في زد
   instagram:'',  // اسم الحساب بدون @
   tiktok:'',     // اسم الحساب بدون @
   snapchat:'',   // اسم الحساب
@@ -111,7 +113,7 @@ const val=v=>v==null?null:'stringValue' in v?v.stringValue:'integerValue' in v?+
 const obj=F=>Object.fromEntries(Object.entries(F).map(([k,v])=>[k,val(v)]));
 const money=x=>Number(x).toLocaleString('en',{maximumFractionDigits:2});
 function draw(D,PR,loading){
-  const M={...MB};const map={about:'about',wa:'whatsapp',phone:'phone',store:'store',ig:'instagram',tt:'tiktok',sc:'snapchat',x:'x',email:'email',maps:'maps'};
+  const M={...MB};const map={about:'about',wa:'whatsapp',phone:'phone',store:'store',salla:'salla',zid:'zid',ig:'instagram',tt:'tiktok',sc:'snapchat',x:'x',email:'email',maps:'maps'};
   if(D)Object.entries(map).forEach(([k,m])=>{if(D[k])M[m]=D[k]});
   if(window.MB_PREVIEW)Object.assign(M,window.MB_PREVIEW);
   if(M.about)document.getElementById('about').textContent=M.about;
@@ -121,17 +123,20 @@ function draw(D,PR,loading){
   const wa=String(M.whatsapp||'').replace(/\D/g,'');
   const waL=t=>`https://wa.me/${wa}?text=${encodeURIComponent(t)}`;
   let html='';
-  if(M.store)btn('main',M.store,'st','اطلب من متجرنا','Shop online');
+  const shop=M.salla||M.zid||M.store;
+  if(M.salla)btn('main',M.salla,'st','اطلب من متجرنا في سلة','Order on Salla');
+  if(M.zid)btn('main',M.zid,'st','اطلب من متجرنا في زد','Order on Zid');
+  if(M.store&&!M.salla&&!M.zid)btn('main',M.store,'st','اطلب من متجرنا','Shop online');
+  if(M.phone)btn('',`tel:${M.phone.replace(/[^\d+]/g,'')}`,'ph','اتصل بنا',M.phone,0);
   if(wa)btn('',waL('السلام عليكم، تواصلت معكم من QR ميني بينز'),'wa','تواصل معنا واتساب','WhatsApp');
   html+=L.splice(0).join('');
   if(loading)html+=`<h2 class="sec">منتجاتنا</h2><div class="pg"><div class="sk"></div><div class="sk"></div></div>`;
   else if(PR.length){
-    html+=`<h2 class="sec">منتجاتنا</h2><div class="pg">${PR.map(p=>{const ord=M.store||(wa?waL(`السلام عليكم، أبغى أطلب: ${p.name}${p.code?' ('+p.code+')':''}`):'');
+    html+=`<h2 class="sec">منتجاتنا</h2><div class="pg">${PR.map(p=>{const ord=p.url||shop;
       return `<div class="pc" style="animation-delay:${(d+=.05).toFixed(2)}s"><div class="im">${p.img?`<img src="${p.img}" alt="${e(p.name)}" loading="lazy">`:'☕'}</div><div class="bd"><b>${e(p.name)}</b><span class="meta">${e([p.origin,p.size].filter(Boolean).join(' · '))}</span>${p.desc?`<span class="ds">${e(p.desc)}</span>`:''}<div class="pr">${p.price?`<span>${money(p.price)} <small>ريال</small></span>`:'<span></span>'}${ord?`<a href="${e(ord)}" target="_blank" rel="noopener">اطلب</a>`:''}</div>${p.code?`<span class="cd">${e(p.code)}</span>`:''}</div></div>`}).join('')}</div><p class="meta" style="font-size:.75rem;opacity:.7;text-align:center;margin:8px 0 0">الأسعار شاملة ضريبة القيمة المضافة</p>`}
-  if(M.phone)btn('',`tel:${M.phone.replace(/[^\d+]/g,'')}`,'ph','اتصل بنا',M.phone,0);
   if(M.email)btn('light',`mailto:${M.email}`,'em','البريد الإلكتروني',M.email,0);
   if(M.maps)btn('light',M.maps,'mp','موقعنا','Location');
-  if(L.length)html+=`<h2 class="sec">تواصل معنا</h2><div class="btns">${L.join('')}</div>`;
+  if(L.length)html+=`<h2 class="sec">معلومات أكثر</h2><div class="btns">${L.join('')}</div>`;
   if(M.instagram)so(`https://instagram.com/${h(M.instagram)}`,'ig','انستقرام');
   if(M.tiktok)so(`https://www.tiktok.com/@${h(M.tiktok)}`,'tt','تيك توك');
   if(M.snapchat)so(`https://www.snapchat.com/add/${h(M.snapchat)}`,'sc','سناب');
